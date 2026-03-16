@@ -12,6 +12,7 @@ const StoryGrid = ({ children }: { children: React.ReactNode }) => {
 
 const VARIANTS = ["surface", "solid", "soft", "ghost"] as const;
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const preventDefaultClick = (event: React.MouseEvent) => event.preventDefault()
 
 const meta = {
   title: "Components/Button",
@@ -111,6 +112,34 @@ export const WithIconsLoading: Story = {
         <Button key={v} className="with-icons" variant={v} loading>
           {capitalize(v)}
           <LeftIcon />
+        </Button>
+      ))}
+    </StoryGrid>
+  )
+}
+
+export const AsChild: Story = {
+  render: () => (
+    <StoryGrid>
+      {VARIANTS.map((v) => (
+        <Button key={v} asChild variant={v}>
+          <a href="#" onClick={preventDefaultClick}>
+            {capitalize(v)} Link
+          </a>
+        </Button>
+      ))}
+    </StoryGrid>
+  )
+}
+
+export const AsChildLoading: Story = {
+  render: () => (
+    <StoryGrid>
+      {VARIANTS.map((v) => (
+        <Button key={v} asChild variant={v} loading>
+          <a href="#" onClick={preventDefaultClick}>
+            {capitalize(v)} Link
+          </a>
         </Button>
       ))}
     </StoryGrid>

@@ -1,5 +1,4 @@
 import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "../lib/cn"
@@ -38,6 +37,15 @@ type ButtonProps = React.ComponentProps<"button"> &
     loading?: boolean
   }
 
+type AsChildElementProps = React.HTMLAttributes<HTMLElement> & {
+  children?: React.ReactNode
+  "data-slot"?: string
+  "data-variant"?: string
+  "data-size"?: string
+  "data-disabled"?: string
+  "data-loading"?: string
+}
+
 function Button({
   className,
   variant,
@@ -62,7 +70,7 @@ function Button({
   const disabledState = disabled ? "true" : undefined
   const isBusy = loading || ariaBusy
 
-  const content = (
+  const renderContent = (innerChildren: React.ReactNode) => (
     <>
       <span
         className={cn(
@@ -70,7 +78,7 @@ function Button({
           loading && !withIconsLoading && "opacity-0"
         )}
       >
-        {children}
+        {innerChildren}
         {withIconsLoading ? (
           <svg
             viewBox="0 0 24 24"
@@ -125,42 +133,67 @@ function Button({
     </>
   )
 
-  const handleAsChildClick = (event: React.MouseEvent<HTMLElement>) => {
+  const handleAsChildClick = (
+    event: React.MouseEvent<HTMLElement>,
+    childOnClick?: React.MouseEventHandler<HTMLElement>
+  ) => {
     if (isUnavailable) {
       event.preventDefault()
       event.stopPropagation()
       return
     }
+    childOnClick?.(event)
     onClick?.(event as React.MouseEvent<HTMLButtonElement>)
   }
 
-  const handleAsChildKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+  const handleAsChildKeyDown = (
+    event: React.KeyboardEvent<HTMLElement>,
+    childOnKeyDown?: React.KeyboardEventHandler<HTMLElement>
+  ) => {
     if (isUnavailable && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault()
       event.stopPropagation()
       return
     }
+    childOnKeyDown?.(event)
     onKeyDown?.(event as React.KeyboardEvent<HTMLButtonElement>)
   }
 
   if (asChild) {
-    return (
-      <Slot
-        data-slot="button"
-        data-variant={resolvedVariant}
-        data-size={resolvedSize}
-        className={cn(buttonVariants({ variant: resolvedVariant, size: resolvedSize, className }))}
-        aria-disabled={isUnavailable || undefined}
-        aria-busy={isBusy || undefined}
-        data-disabled={disabledState}
-        data-loading={loading ? "true" : undefined}
-        tabIndex={isUnavailable ? -1 : tabIndex}
-        onClick={handleAsChildClick}
-        onKeyDown={handleAsChildKeyDown}
-        {...props}
-      >
-        {content}
-      </Slot>
+    if (!React.isValidElement<AsChildElementProps>(children)) {
+      throw new Error("Button with asChild expects a single React element child.")
+    }
+
+    const child = React.Children.only(children) as React.ReactElement<AsChildElementProps>
+    const childProps = child.props
+
+    return React.cloneElement(
+      child,
+      {
+        ...props,
+        ...childProps,
+        "data-slot": "button",
+        "data-variant": resolvedVariant,
+        "data-size": resolvedSize,
+        "aria-disabled": isUnavailable || undefined,
+        "aria-busy": isBusy || undefined,
+        "data-disabled": disabledState,
+        "data-loading": loading ? "true" : undefined,
+        className: cn(
+          buttonVariants({ variant: resolvedVariant, size: resolvedSize, className }),
+          childProps.className
+        ),
+        style: {
+          ...props.style,
+          ...childProps.style
+        },
+        tabIndex: isUnavailable ? -1 : tabIndex ?? childProps.tabIndex,
+        onClick: (event: React.MouseEvent<HTMLElement>) =>
+          handleAsChildClick(event, childProps.onClick),
+        onKeyDown: (event: React.KeyboardEvent<HTMLElement>) =>
+          handleAsChildKeyDown(event, childProps.onKeyDown)
+      },
+      renderContent(childProps.children)
     )
   }
 
@@ -180,7 +213,7 @@ function Button({
       tabIndex={tabIndex}
       {...props}
     >
-      {content}
+      {renderContent(children)}
     </button>
   )
 }

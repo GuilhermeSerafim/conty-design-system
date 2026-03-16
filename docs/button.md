@@ -8,13 +8,14 @@ Guia rapido com o contrato atual do componente `Button`.
 - `size`: `"1" | "2" | "3" | "4"` (padrao: `"2"`).
 - `disabled`: desabilita interacao e aplica estilo visual de inatividade.
 - `loading`: bloqueia interacao, ativa `aria-busy` e mostra spinner.
-- `asChild`: renderizacao via `Slot` para composicao com outros elementos.
+- `asChild`: renderiza outro elemento como raiz, preservando o comportamento visual e interativo de `Button`.
 - `className`: extensao visual do componente.
 
 ## Comportamentos importantes
 
 - `button` nativo usa `type="button"` por padrao para evitar submit acidental em forms.
-- Em `asChild`, o componente bloqueia clique/teclado quando indisponivel (`disabled` ou `loading`) e aplica `aria-disabled`.
+- Em `asChild`, o componente exige um unico elemento React filho.
+- Em `asChild`, o componente aplica classes, atributos `data-*`, `aria-*` e bloqueia clique/teclado quando indisponivel (`disabled` ou `loading`).
 - Em `loading`, o botao mantem o layout sem shift.
 - Com classe `with-icons`, o loading substitui apenas o icone (lado esquerdo), mantendo o texto visivel.
 
@@ -32,6 +33,8 @@ Arquivo: `apps/storybook/src/button.stories.tsx`
 - `Size`
 - `Disabled`
 - `Loading`
+- `AsChild`
+- `AsChild Loading`
 - `WithIcons`
 - `With Icons Loading`
 
